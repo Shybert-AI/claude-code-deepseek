@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>PPTX在线预览系统</title>
+    <link rel="stylesheet" href="./css/pptxjs.css">
+    <link rel="stylesheet" href="./css/nv.d3.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        /* 上传区域 */
+        .upload-section {
+            flex: 0 0 150px;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .upload-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 25px;
+            border: 2px dashed #c0c4cc;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .upload-container:hover {
+            border-color: #409eff;
+            background: rgba(64,158,255,0.05);
+        }
+
+        #fileBtn {
+            padding: 10px 25px;
+            background: #409eff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #fileBtn:hover {
+            background: #66b1ff;
+        }
+
+        .upload-hint {
+            color: #909399;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* 预览区域 */
+        .preview-section {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+            overflow: auto;
+            position: relative;
+        }
+
+        #result {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        /* PPT容器样式 */
+        .pptx-slides-container {
+            max-width: 100%;
+            max-height: 100%;
+            transform-origin: center center;
+            margin: auto;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .upload-section {
+                flex: 0 0 120px;
+                padding: 15px;
+            }
+
+            .upload-container {
+                padding: 20px 15px;
+            }
+
+            #fileBtn {
+                padding: 8px 20px;
+                font-size: 0.9em;
+            }
+
+            .preview-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .upload-container {
+                padding: 15px 10px;
+            }
+
+            .upload-hint {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 上传区域 -->
+    <section class="upload-section">
+        <div class="upload-container" id="dropZone">
+            <button id="fileBtn">选择PPT文件</button>
+            <p class="upload-hint">支持拖放文件到此区域</p>
+        </div>
+    </section>
+
+    <!-- 预览区域 -->
+    <section class="preview-section">
+        <div id="result"></div>
+    </section>
+
+    <script src="./js/jquery-1.11.3.min.js"></script>
+    <script src="./js/jszip.min.js"></script>
+    <script src="./js/filereader.js"></script>
+    <script src="./js/d3.min.js"></script>
+    <script src="./js/nv.d3.min.js"></script>
+    <script src="./js/pptxjs.min.js"></script>
+    <script src="./js/divs2slides.min.js"></script>
+
+    <script>
+        // 拖放功能支持
+        const dropZone = document.getElementById('dropZone');
+        let fileUrl = '';
+
+        // 点击上传区域
+        dropZone.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pptx';
+            input.onchange = (e) => handleFile(e.target.files[0]);
+            input.click();
+        });
+
+        // 处理拖放事件
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#409eff';
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = '#c0c4cc';
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#c0c4cc';
+            if(e.dataTransfer.files[0]) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if(!file.name.endsWith('.pptx')) {
+                alert('请选择PPTX格式的文件');
+                return;
+            }
+
+            fileUrl = URL.createObjectURL(file);
+            showFile();
+        }
+
+        function showFile() {
+            $('#result').pptxToHtml({
+                pptxFileUrl: fileUrl,
+                slideMode: true,
+                keyBoardShortCut: true,
+                slideModeConfig: {
+                    first: 1,
+                    nav: true,
+                    navTxtColor: "#409eff",
+                    navNextTxt: "→",
+                    navPrevTxt: "←",
+                    showPlayPauseBtn: true,
+                    showSlideNum: true,
+                    showTotalSlideNum: true,
+                    background: "#f8f9fa",
+                    transition: "fade",
+                    transitionTime: 0.5,
+                    loop: false
+                },
+                onRender: function() {
+                    // 居中PPT内容
+                    const slidesContainer = document.querySelector('.pptx-slides-container');
+                    if(slidesContainer) {
+                        const container = document.querySelector('.preview-section');
+                        const scale = Math.min(
+                            container.offsetWidth / slidesContainer.offsetWidth,
+                            container.offsetHeight / slidesContainer.offsetHeight
+                        );
+                        slidesContainer.style.transform = `scale(${scale})`;
+                        slidesContainer.style.transformOrigin = 'center center';
+                    }
+                }
+            });
+        }
+
+        // 窗口大小变化时重新调整
+        window.addEventListener('resize', () => {
+            const slidesContainer = document.querySelector('.pptx-slides-container');
+            if(slidesContainer) {
+                const container = document.querySelector('.preview-section');
+                const scale = Math.min(
+                    container.offsetWidth / slidesContainer.offsetWidth,
+                    container.offsetHeight / slidesContainer.offsetHeight
+                );
+                slidesContainer.style.transform = `scale(${scale})`;
+            }
+        });
+    </script>
+</body>
+</html>

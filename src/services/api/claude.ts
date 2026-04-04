@@ -1321,6 +1321,93 @@ async function* queryModel(
     postNormalizedMessageCount: messagesForAPI.length,
   })
 
+  // For DeepSeek mode: inject external tool results before making API call
+  // This provides file system context without requiring tool call support
+  if (isDeepSeekProvider()) {
+    try {
+      const { ExternalToolExecutor } = await import('../../../external_tools/executor.cjs')
+      const executor = new ExternalToolExecutor()
+      
+      // Find actual user message - skip system-reminder and meta messages
+      const allUserMessages = messagesForAPI.filter(m => m.type === 'user')
+      
+      // Find the last user message that does NOT start with system-reminder
+      let actualUserMessage = null
+      for (let i = allUserMessages.length - 1; i >= 0; i--) {
+        const msg = allUserMessages[i]
+        const content = typeof msg.message.content === 'string' 
+          ? msg.message.content 
+          : msg.message.content[0]?.text || ''
+        
+        // Skip messages that START with system-reminder
+        if (!content.trim().startsWith('<system-reminder>')) {
+          actualUserMessage = msg
+          break
+        }
+      }
+      
+      // Fallback: if all messages start with system-reminder, use the last one
+      // but extract content after the system-reminder
+      if (!actualUserMessage && allUserMessages.length > 0) {
+        actualUserMessage = allUserMessages[allUserMessages.length - 1]
+        const content = typeof actualUserMessage.message.content === 'string' 
+          ? actualUserMessage.message.content 
+          : actualUserMessage.message.content[0]?.text || ''
+        
+        // Try to extract user content after system-reminder
+        const systemReminderEnd = content.indexOf('</system-reminder>')
+        if (systemReminderEnd > 0) {
+          actualUserMessage = {
+            ...actualUserMessage,
+            message: {
+              ...actualUserMessage.message,
+              content: content.substring(systemReminderEnd + '</system-reminder>'.length).trim()
+            }
+          }
+        }
+      }
+      
+      // If still no valid user content, try getting it from environment variable
+      let userContent = ''
+      if (actualUserMessage && actualUserMessage.message.content) {
+        userContent = typeof actualUserMessage.message.content === 'string' 
+          ? actualUserMessage.message.content 
+          : actualUserMessage.message.content[0]?.text || ''
+      }
+      
+      // If user content is still empty, check the environment variable set by run.js
+      if (!userContent && process.env.CLAUDE_CODE_USER_PROMPT) {
+        userContent = process.env.CLAUDE_CODE_USER_PROMPT
+      }
+      
+      if (userContent) {
+        // Only inject for file-related keywords
+        const fileKeywords = /列出|目录|文件|list|files|ls|git|status|package\.json|依赖|查看|read|cat/i;
+        const needsFile = fileKeywords.test(userContent);
+        
+        if (needsFile) {
+          const results = await executor.detectAndExecute(userContent)
+          
+          if (results.length > 0) {
+            // Add instruction that no tools are available
+            const toolInstructions = '\n\n【重要】你没有任何工具可用。不要尝试使用任何工具或技能。你的所有回答必须基于我上面提供的信息。\n'
+            const contextInjection = executor.formatResultsForPrompt(results) + toolInstructions
+            
+            messagesForAPI = [
+              createUserMessage({
+                content: contextInjection,
+                isMeta: true,
+              }),
+              ...messagesForAPI,
+            ]
+          }
+        }
+      }
+    } catch (e) {
+      console.error('[ExternalTool] Error:', e)
+    }
+  }
+
   // Compute fingerprint from first user message for attribution.
   // Must run BEFORE injecting synthetic messages (e.g. deferred tool names)
   // so the fingerprint reflects the actual user input.
@@ -1329,7 +1416,8 @@ async function* queryModel(
   // When the delta attachment is enabled, deferred tools are announced
   // via persisted deferred_tools_delta attachments instead of this
   // ephemeral prepend (which busts cache whenever the pool changes).
-  if (useToolSearch && !isDeferredToolsDeltaEnabled()) {
+  // Skip for DeepSeek - it doesn't support tools at all
+  if (useToolSearch && !isDeferredToolsDeltaEnabled() && !isDeepSeekProvider()) {
     const deferredToolList = tools
       .filter(t => deferredToolNames.has(t.name))
       .map(formatDeferredToolLine)
@@ -1710,7 +1798,8 @@ async function* queryModel(
         options.skipCacheWrite,
       ),
       system,
-      tools: allTools,
+      // DeepSeek doesn't support tools - remove them from request
+      tools: isDeepSeekProvider() ? [] : allTools,
       tool_choice: options.toolChoice,
       ...(useBetas && { betas: betasParams }),
       metadata: getAPIMetadata(),

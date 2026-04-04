@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Data Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        .chart-section {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        .section-title {
+            font-size: 1.5rem;
+            color: #3498db;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i {
+            font-size: 1.3rem;
+        }
+        .chart-container {
+            width: 100%;
+            overflow: auto;
+            text-align: center;
+        }
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+        .data-info {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .info-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #3498db;
+        }
+        .info-card h3 {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        .info-card p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .instructions {
+            background-color: #e8f4fc;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 4px solid #3498db;
+        }
+        .instructions h3 {
+            color: #2980b9;
+            margin-bottom: 15px;
+        }
+        .instructions ul {
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #95a5a6;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eaeaea;
+        }
+        .timestamp {
+            font-style: italic;
+            color: #bdc3c7;
+            margin-top: 5px;
+        }
+        .error-message {
+            background-color: #ffeaea;
+            color: #c0392b;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #c0392b;
+            margin-bottom: 20px;
+        }
+        .error-message h3 {
+            margin-bottom: 10px;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Sales Data Dashboard</h1>
+            <p class="subtitle">Visualizing sales trends and performance metrics</p>
+        </header>
+        
+        <div class="content">
+            {% if error %}
+            <div class="error-message">
+                <h3><i class="fas fa-exclamation-triangle"></i> Error Loading Data</h3>
+                <p>{{ error }}</p>
+                <p>Please ensure the data file exists at the correct location and has the expected format.</p>
+            </div>
+            {% endif %}
+            
+            {% if not error %}
+            <div class="data-info">
+                <h2 class="section-title"><i class="fas fa-info-circle"></i> Data Overview</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Data File</h3>
+                        <p>sales_data.xlsx</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Total Records</h3>
+                        <p>{{ total_records }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Date Range</h3>
+                        <p>{{ date_range }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Columns Detected</h3>
+                        <p>{{ column_count }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-section">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> Sales Trend Visualization</h2>
+                <div class="chart-container">
+                    {% if chart_exists %}
+                    <img src="{{ url_for('static', filename='output.png') }}" alt="Sales Trend Chart">
+                    {% else %}
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p>Generating chart...</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-lightbulb"></i> About This Dashboard</h3>
+                <ul>
+                    <li>This dashboard automatically reads sales data from an Excel file.</li>
+                    <li>The system detects whether column names are in Chinese or English.</li>
+                    <li>Charts are generated with proper font handling for Chinese characters when available.</li>
+                    <li>The chart is saved as an image file and displayed on this page.</li>
+                    <li>Data is processed in real-time when the page loads.</li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        
+        <footer>
+            <p>Sales Data Dashboard &copy; {{ current_year }} | Built with Flask and Matplotlib</p>
+            <p class="timestamp">Last updated: {{ timestamp }}</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Auto-refresh the page every 60 seconds to update data
+        setTimeout(function() {
+            window.location.reload();
+        }, 60000);
+        
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+ 

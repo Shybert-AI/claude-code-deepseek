@@ -243,7 +243,6 @@ class DeepSeekAdapter {
       if (idx === 0 && msg.role === 'system') {
         let content = msg.content
         if (typeof content === 'string') {
-          // Add instruction that tools are not available
           content = content + '\n\nIMPORTANT: You do not have access to any tools. Please answer questions directly without suggesting or trying to use tools.'
         }
         return { ...msg, content }

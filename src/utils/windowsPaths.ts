@@ -14,10 +14,18 @@ import { getPlatform } from './platform.js'
  */
 function checkPathExists(path: string): boolean {
   try {
-    execSync_DEPRECATED(`dir "${path}"`, { stdio: 'pipe' })
+    // Try with both forward slashes and backslashes
+    const pathBackslash = path.replace(/\//g, '\\')
+    execSync_DEPRECATED(`dir "${pathBackslash}"`, { stdio: 'pipe' })
     return true
   } catch {
-    return false
+    try {
+      // Try forward slashes
+      execSync_DEPRECATED(`dir "${path}"`, { stdio: 'pipe' })
+      return true
+    } catch {
+      return false
+    }
   }
 }
 

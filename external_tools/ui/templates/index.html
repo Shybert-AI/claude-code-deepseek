@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CodeLab - 在线编程平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 基础设置 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 配色方案 - 现代渐变风格 */
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            /* 背景色 */
+            --bg-main: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            
+            /* 文字色 */
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            /* 边框 */
+            --border: #334155;
+            --border-light: #475569;
+            
+            /* 阴影 */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: var(--text-primary);
+        }
+
+        /* ==================== 左侧边栏 ==================== */
+        .sidebar {
+            width: 320px;
+            min-width: 320px;
+            background: linear-gradient(180deg, var(--bg-sidebar) 0%, #151d2e 100%);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Logo 区域 */
+        .sidebar-header {
+            padding: 24px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* 折叠按钮 */
+        .toggle-section {
+            padding: 16px 20px 12px;
+        }
+
+        .toggle-btn {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--primary-light);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(99, 102, 241, 0.25);
+            transform: translateX(4px);
+        }
+
+        .toggle-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-btn.collapsed i {
+            transform: rotate(180deg);
+        }
+
+        /* 文件列表 */
+        .file-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0 12px;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 12px 8px 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .custom-list {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .custom-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .custom-list li {
+            margin: 2px 0;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .custom-list li:hover {
+            background: var(--bg-hover);
+        }
+
+        .custom-list li.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .custom-list a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            font-weight: 400;
+            transition: all 0.2s ease;
+        }
+
+        .custom-list a:hover {
+            color: var(--text-primary);
+        }
+
+        .custom-list li.active a {
+            color: var(--primary-light);
+        }
+
+        .file-icon {
+            font-size: 1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .file-name {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        /* 目录样式 */
+        .directory-item {
+            position: relative;
+        }
+
+        .directory-item > a {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .directory-item > a:hover {
+            background: var(--bg-hover);
+        }
+
+        .dir-toggle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+            margin-left: auto;
+            width: 16px;
+            text-align: center;
+        }
+
+        .directory-item.expanded > a .dir-toggle {
+            transform: rotate(90deg);
+        }
+
+        .directory-children {
+            list-style: none;
+            padding-left: 20px;
+            display: none;
+            margin: 0;
+        }
+
+        .directory-item.expanded > .directory-children {
+            display: block;
+        }
+
+        .directory-children li {
+            padding: 6px 12px;
+        }
+
+        .directory-children a {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .directory-children a:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        /* 设置区域 */
+        .settings-container {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .settings-btn {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .settings-menu {
+            position: absolute;
+            bottom: 80px;
+            left: 16px;
+            right: 16px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            z-index: 100;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-item {
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-hover);
+            padding-left: 22px;
+        }
+
+        .menu-item i {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* 开关样式 */
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* ==================== 中间工作区 ==================== */
+        .workspace {
+            flex: 1;
+            background: var(--bg-main);
+            margin: 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .workspace::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+        }
+
+        .workspace.collapsed {
+            flex: 0;
+            width: 0;
+            margin: 12px 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .workspace-header {
+            background: var(--bg-card);
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tab-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-close {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            cursor: pointer;
+        }
+
+        .tab-close:hover {
+            opacity: 1;
+        }
+
+        .workspace-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+        }
+
+        .action-icon:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .code-editor {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0d1117;
+        }
+
+        iframe {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background: white;
+        }
+
+        /* ==================== 右侧对话区 ==================== */
+        .chat-panel {
+            flex: 1;
+            min-width: 380px;
+            background: linear-gradient(180deg, var(--bg-sidebar) 0%, #151d2e 100%);
+            margin: 12px 12px 12px 0;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 当工作区展开时，对话区恢复固定宽度 */
+
+        .chat-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 150px;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .chat-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-header-content {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .chat-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .chat-title-group h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            font-size: 0.65rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .chat-title-group p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .ai .avatar {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: var(--primary-light);
+            border: 1px solid var(--border);
+        }
+
+        .content {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .user .content {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .ai .content {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .content code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .content pre {
+            background: #0d1117;
+            padding: 12px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        .content pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        .chat-input {
+            padding: 20px 24px 24px;
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .textarea-container {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 14px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            resize: none;
+            outline: none;
+            min-height: 60px;
+            max-height: 150px;
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .textarea-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .input-tools {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .tool-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .tool-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-light);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .send-btn-clear, .send-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .send-btn-clear {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .send-btn-clear:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ==================== 模态框 ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 32px;
+            width: 400px;
+            text-align: center;
+            position: relative;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            animation: modalSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .modal-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .modal-content h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .modal-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .modal-version {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-light);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        .modal-footer {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== 快捷键提示 ==================== */
+        .shortcuts-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 16px;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+        }
+
+        .shortcut {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .shortcut kbd {
+            background: var(--bg-hover);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+        }
+
+        /* ==================== 响应式 ==================== */
+        @media (max-width: 1200px) {
+            .chat-panel {
+                width: 350px;
+            }
+            .sidebar {
+                width: 260px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 60px;
+            }
+            .sidebar-header, .file-section, .settings-container {
+                display: none;
+            }
+            .toggle-section {
+                padding: 12px 8px;
+            }
+            .toggle-btn {
+                padding: 10px;
+            }
+            .toggle-btn span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 左侧边栏 -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <a href="#" class="logo">
+            <div class="logo-icon">⚡</div>
+            <div>
+                <div class="logo-text">CodeLab</div>
+                <div class="logo-sub">在线编程平台</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="toggle-section">
+        <button class="toggle-btn collapsed" id="toggleWorkspace">
+            <i class="fas fa-chevron-right"></i>
+            <span>展开预览</span>
+        </button>
+    </div>
+
+    <div class="file-section">
+        <ul class="custom-list" id="fileList">
+            {% for file in files %}
+            {% set basename = file.split('/')[-1] %}
+            {% set has_dot = '.' in basename %}
+            {% set is_project = basename.startswith('flask_') or basename.startswith('node_') or basename.startswith('react_') or basename.startswith('vue_') or basename.startswith('django_') or basename.startswith('next_') or basename.startswith('project_') or basename.startswith('app_') %}
+            {% set ext = basename.split('.')[-1].lower() if has_dot else '' %}
+            {% set icon = FILE_ICONS['.' + ext] if '.' + ext in FILE_ICONS else FILE_ICONS['default'] %}
+            {% if not has_dot or is_project %}
+            <li class="directory-item" data-dir="{{ file }}">
+                <a href="#" onclick="toggleDirectory('{{ file|e }}'); return false;">
+                    <span class="file-icon"><i class="fas fa-folder"></i></span>
+                    <span class="file-name">{{ basename }}</span>
+                    <span class="dir-toggle"><i class="fas fa-chevron-right"></i></span>
+                </a>
+                <ul class="directory-children" id="dir-{{ file|replace('/', '_') }}" style="display: none;"></ul>
+            </li>
+            {% else %}
+            <li data-file="{{ file }}">
+                <a href="/file/{{ file }}">
+                    <span class="file-icon">{{ icon }}</span>
+                    <span class="file-name">{{ basename }}</span>
+                </a>
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="settings-container">
+        <button class="settings-btn" id="settingsBtn">
+            <i class="fas fa-cog"></i>
+            <span>设置</span>
+        </button>
+        <div class="settings-menu" id="settingsMenu">
+            <div class="menu-item" onclick="showAboutModal()">
+                <span><i class="fas fa-info-circle"></i> 关于</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-item">
+                <span><i class="fas fa-brain"></i> 推理过程</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="reasoning-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="menu-item">
+                <span><i class="fas fa-history"></i> 清空历史</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="clear-history-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="menu-item">
+                <span><i class="fas fa-bell"></i> 消息通知</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="notification-toggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 中间工作区 -->
+<div class="workspace collapsed" id="workspace">
+    <div class="workspace-header">
+        <div class="tab-group">
+            <div class="tab active">
+                <i class="fas fa-code"></i>
+                <span id="currentFileName">index.html</span>
+                <span class="tab-close" onclick="closeWorkspace()">×</span>
+            </div>
+        </div>
+        <div class="workspace-actions">
+            <div class="action-icon" title="刷新" onclick="refreshPreview()"><i class="fas fa-redo"></i></div>
+            <div class="action-icon" title="全屏" onclick="toggleFullscreen()"><i class="fas fa-expand"></i></div>
+        </div>
+    </div>
+    <div class="code-editor">
+        <iframe id="file-preview"></iframe>
+    </div>
+</div>
+
+<!-- 右侧对话区 -->
+<div class="chat-panel">
+    <div class="chat-header">
+        <div class="chat-header-content">
+            <div class="chat-avatar">💻</div>
+            <div class="chat-title-group">
+                <h3>CodeLab AI <span class="status-badge">在线</span></h3>
+                <p>编写 · 运行 · 调试，随时随地</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+        <div class="message ai">
+            <div class="avatar"><i class="fas fa-robot"></i></div>
+            <div class="content">
+                👋 欢迎使用 <strong>CodeLab</strong> 在线编程平台！<br><br>
+                我可以帮你：<br>
+                • 编写和调试代码<br>
+                • 解答编程问题<br>
+                • 优化代码性能<br>
+                • 解释技术概念<br><br>
+                有什么我可以帮助你的吗？ 😊
+            </div>
+        </div>
+        
+        <!-- 历史消息示例 -->
+        <div class="message user">
+            <div class="avatar">👤</div>
+            <div class="content">如何用 Python 写一个快速排序？</div>
+        </div>
+        
+        <div class="message ai">
+            <div class="avatar"><i class="fas fa-robot"></i></div>
+            <div class="content">
+                当然可以！快速排序是一种高效的排序算法，平均时间复杂度为 O(n log n)。<br><br>
+                <pre><code class="language-python">def quick_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quick_sort(left) + middle + quick_sort(right)
+
+# 测试
+nums = [3, 6, 8, 10, 1, 2, 1]
+print(quick_sort(nums))  # [1, 1, 2, 3, 6, 8, 10]</code></pre>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chat-input">
+        <div class="input-wrapper">
+            <div class="textarea-container">
+                <textarea id="message-input" rows="2" placeholder="输入你的编程问题或需求..."></textarea>
+            </div>
+            <div class="textarea-footer">
+                <div class="input-tools">
+                    <button class="tool-btn think" onclick="toggleButton(this)" data-active="false">
+                        <i class="fas fa-brain"></i> 深度思考
+                    </button>
+                    <button class="tool-btn search" onclick="toggleButton(this)" data-active="false">
+                        <i class="fas fa-globe"></i> 联网搜索
+                    </button>
+                    <button class="tool-btn" title="上传文件">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                </div>
+                <div class="action-buttons">
+                    <button class="send-btn-clear" onclick="clearChatHistory()">
+                        <i class="fas fa-trash-alt"></i> 清空
+                    </button>
+                    <button class="send-btn" onclick="sendMessage()">
+                        发送 <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 关于模态框 -->
+<div class="modal-overlay" id="aboutModal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">×</span>
+        <div class="modal-icon">⚡</div>
+        <h2>CodeLab</h2>
+        <p>在线编程平台</p>
+        <span class="modal-version">Version 1.0.0</span>
+        <div class="modal-footer">
+            © 2024 CodeLab. All rights reserved.<br>
+            Powered by Claude AI
+        </div>
+    </div>
+</div>
+
+<!-- 快捷键提示 -->
+<div class="shortcuts-hint">
+    <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 发送</span>
+    <span class="shortcut"><kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</span>
+    <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>L</kbd> 清屏</span>
+</div>
+
+<script>
+    // 发送消息
+    function sendMessage() {
+        const input = document.getElementById('message-input');
+        const message = input.value.trim();
+        if (!message) return;
+
+        const chatBox = document.getElementById('chatMessages');
+        
+        // 添加用户消息
+        const userMsg = document.createElement('div');
+        userMsg.className = 'message user';
+        userMsg.innerHTML = `
+            <div class="avatar">👤</div>
+            <div class="content">${escapeHtml(message)}</div>
+        `;
+        chatBox.appendChild(userMsg);
+
+        // 添加 AI 消息
+        const botDiv = document.createElement('div');
+        botDiv.className = 'message ai';
+        botDiv.innerHTML = `
+            <div class="avatar"><i class="fas fa-robot"></i></div>
+            <div class="content">
+                <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        `;
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // 模拟 AI 回复
+        setTimeout(() => {
+            const contentDiv = botDiv.querySelector('.content');
+            contentDiv.innerHTML = `收到消息: ${escapeHtml(message)}<br><br>这是一个模拟回复，实际功能需要后端支持。`;
+        }, 1000);
+
+        input.value = '';
+    }
+
+    // 初始化 Highlight.js
+    hljs.highlightAll();
+
+    // 文件图标映射
+    const FILE_ICONS = {
+        'directory': '📁',
+        'default': '📄',
+        '.py': '🐍',
+        '.js': '📜',
+        '.ts': '🔷',
+        '.jsx': '⚛️',
+        '.tsx': '⚛️',
+        '.html': '🌐',
+        '.css': '🎨',
+        '.scss': '🎨',
+        '.md': '📝',
+        '.json': '📦',
+        '.yaml': '📋',
+        '.yml': '📋',
+        '.xml': '📰',
+        '.png': '🖼️',
+        '.jpg': '🖼️',
+        '.jpeg': '🖼️',
+        '.gif': '🎞️',
+        '.svg': '🎨',
+        '.mp4': '🎬',
+        '.mp3': '🎵',
+        '.zip': '🗜️',
+        '.tar': '🗜️',
+        '.pdf': '📕',
+        '.txt': '📄',
+        '.sh': '💻',
+        '.bash': '💻',
+        '.sql': '🗃️',
+        '.go': '🔵',
+        '.rs': '🦀',
+        '.java': '☕',
+        '.cpp': '⚙️',
+        '.c': '⚙️',
+        '.h': '📋',
+        '.php': '🐘',
+        '.rb': '💎',
+        '.swift': '🍎',
+        '.kt': '🤖',
+        '.gradle': '🧱'
+    };
+
+    // 更新文件列表图标
+    document.querySelectorAll('.custom-list li').forEach(li => {
+        const fileName = li.dataset.file;
+        if (!fileName) return;
+        const ext = '.' + fileName.split('.').pop().toLowerCase();
+        const icon = FILE_ICONS[ext] || FILE_ICONS['default'];
+        const iconSpan = li.querySelector('.file-icon');
+        if (iconSpan) iconSpan.textContent = icon;
+    });
+
+    // 清空对话
+    window.clearChatHistory = () => {
+        const chatBox = document.getElementById('chatMessages');
+        chatBox.innerHTML = `
+            <div class="message ai">
+                <div class="avatar"><i class="fas fa-robot"></i></div>
+                <div class="content">对话已清空！开始你的编程之旅吧 🚀</div>
+            </div>
+        `;
+    };
+
+    // 发送消息
+    window.sendMessage = async () => {
+        const input = document.getElementById('message-input');
+        const message = input.value.trim();
+        if (!message) return;
+
+        const chatBox = document.getElementById('chatMessages');
+        
+        // 添加用户消息
+        const userMsg = document.createElement('div');
+        userMsg.className = 'message user';
+        userMsg.innerHTML = `
+            <div class="avatar">👤</div>
+            <div class="content">${escapeHtml(message)}</div>
+        `;
+        chatBox.appendChild(userMsg);
+
+        // 添加 AI 消息
+        const botDiv = document.createElement('div');
+        botDiv.className = 'message ai';
+        botDiv.innerHTML = `
+            <div class="avatar"><i class="fas fa-robot"></i></div>
+            <div class="content">
+                <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        `;
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const response = await fetch('/api/chat-stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            });
+            
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let responseContent = '';
+            
+            const contentDiv = botDiv.querySelector('.content');
+            
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                responseContent += decoder.decode(value);
+                contentDiv.innerHTML = responseContent.replace(/\n/g, '<br>');
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+            
+            // 高亮代码
+            contentDiv.querySelectorAll('pre code').forEach(block => {
+                hljs.highlightElement(block);
+            });
+            
+            input.value = '';
+        } catch (error) {
+            botDiv.querySelector('.content').innerHTML = 
+                '<span style="color: var(--danger);">❌ 请求失败，请稍后重试</span>';
+        }
+    };
+
+    // 切换目录展开/折叠
+    function toggleDirectory(dirName) {
+        const safeId = dirName.replace(/\//g, '_');
+        const dirItem = document.querySelector(`[data-dir="${dirName}"]`);
+        const children = document.getElementById(`dir-${safeId}`);
+        
+        if (!dirItem || !children) return;
+        
+        if (dirItem.classList.contains('expanded')) {
+            dirItem.classList.remove('expanded');
+            children.style.display = 'none';
+        } else {
+            dirItem.classList.add('expanded');
+            if (children.innerHTML === '') {
+                loadDirectoryContents(dirName, children);
+            }
+            children.style.display = 'block';
+        }
+    }
+
+    // 动态加载目录内容
+    async function loadDirectoryContents(dirName, container) {
+        try {
+            const response = await fetch('/api/list-dir?dir=' + encodeURIComponent(dirName));
+            if (response.ok) {
+                const data = await response.json();
+                const files = data.files || [];
+                
+                files.forEach(file => {
+                    const li = document.createElement('li');
+                    const basename = file.split('/').pop();
+                    const hasDot = basename.includes('.');
+                    const ext = hasDot ? basename.split('.').pop().toLowerCase() : '';
+                    const isDir = !hasDot;
+                    const icon = isDir ? '📁' : (FILE_ICONS['.' + ext] || FILE_ICONS['default']);
+                    
+                    if (isDir) {
+                        li.className = 'directory-item';
+                        li.dataset.dir = file;
+                        li.innerHTML = `
+                            <a href="#" onclick="event.preventDefault(); toggleDirectory('${file}');">
+                                <span class="file-icon">${icon}</span>
+                                <span class="file-name">${basename}</span>
+                                <span class="dir-toggle"><i class="fas fa-chevron-right"></i></span>
+                            </a>
+                            <ul class="directory-children" id="dir-${file.replace(/\//g, '_')}" style="display: none;"></ul>
+                        `;
+                    } else {
+                        li.dataset.file = file;
+                        li.innerHTML = `
+                            <a href="/file/${file}">
+                                <span class="file-icon">${icon}</span>
+                                <span class="file-name">${basename}</span>
+                            </a>
+                        `;
+                    }
+                    container.appendChild(li);
+                });
+            }
+        } catch (e) {
+            console.log('加载目录失败:', e);
+        }
+    }
+
+    // 示例：根据目录名返回虚拟的文件列表
+    function getSampleFiles(dirName) {
+        const fileMap = {
+            'flask_': ['app.py', 'requirements.txt', 'templates/index.html', 'static/style.css', 'todo.md'],
+            'node_': ['server.js', 'package.json', 'public/index.html', 'public/style.css', 'README.md'],
+            'react_': ['App.jsx', 'index.js', 'package.json', 'src/App.css', 'public/index.html'],
+            'vue_': ['App.vue', 'main.js', 'package.json', 'src/main.css', 'public/index.html'],
+            'next_': ['page.js', 'layout.js', 'package.json', 'styles/globals.css', 'public/favicon.ico']
+        };
+        
+        for (const [key, files] of Object.entries(fileMap)) {
+            if (dirName.startsWith(key)) {
+                return files;
+            }
+        }
+        return [];
+    }
+
+    // 刷新预览
+    function refreshPreview() {
+        const iframe = document.getElementById('file-preview');
+        if (iframe && iframe.src) {
+            iframe.src = iframe.src;
+        }
+    }
+
+    // 全屏/退出全屏
+    function toggleFullscreen() {
+        const workspace = document.getElementById('workspace');
+        const fullscreenBtn = workspace.querySelector('[title="全屏"]');
+        
+        if (!document.fullscreenElement) {
+            // 进入全屏
+            workspace.requestFullscreen().then(() => {
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+                fullscreenBtn.title = '还原';
+            }).catch(err => {
+                console.log('全屏失败:', err);
+            });
+        } else {
+            // 退出全屏
+            document.exitFullscreen().then(() => {
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                fullscreenBtn.title = '全屏';
+            });
+        }
+    }
+
+    // 监听全屏变化事件
+    document.addEventListener('fullscreenchange', () => {
+        const workspace = document.getElementById('workspace');
+        const fullscreenBtn = workspace.querySelector('[title="还原"], [title="全屏"]');
+        if (!document.fullscreenElement) {
+            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            fullscreenBtn.title = '全屏';
+        }
+    });
+
+    // HTML 转义
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 切换按钮状态
+    function toggleButton(btn) {
+        const newState = btn.dataset.active !== 'true';
+        btn.dataset.active = newState;
+        btn.classList.toggle('active', newState);
+        const mode = btn.classList.contains('think') ? '深度思考' : '联网搜索';
+        console.log(mode + ': ' + (newState ? '开启' : '关闭'));
+    }
+
+    // 工作区状态变量
+    let isCollapsed = true;
+
+    // 关闭工作区
+    function closeWorkspace() {
+        const workspace = document.getElementById('workspace');
+        const toggleBtn = document.getElementById('toggleWorkspace');
+        const chatPanel = document.querySelector('.chat-panel');
+        
+        workspace.classList.add('collapsed');
+        toggleBtn.classList.add('collapsed');
+        toggleBtn.innerHTML = '<i class="fas fa-chevron-right"></i><span>展开预览</span>';
+        
+        // 对话区恢复显示，设置最小宽度
+        workspace.style.width = '0';
+        workspace.style.minWidth = '0';
+        workspace.style.flex = '0';
+        
+        chatPanel.style.flex = '1';
+        chatPanel.style.minWidth = '400px';
+        chatPanel.style.width = '';
+        
+        // 更新状态变量
+        isCollapsed = true;
+    }
+
+        // 折叠/展开工作区
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggleBtn = document.getElementById('toggleWorkspace');
+        const workspace = document.getElementById('workspace');
+        const chatPanel = document.querySelector('.chat-panel');
+        
+        workspace.classList.add('collapsed');
+        
+        // 默认对话区占据整个工作区，设置最小宽度保证显示
+        chatPanel.style.flex = '1';
+        chatPanel.style.minWidth = '400px';
+        chatPanel.style.width = '';
+        
+        toggleBtn.addEventListener('click', () => {
+            isCollapsed = !isCollapsed;
+            workspace.classList.toggle('collapsed', isCollapsed);
+            toggleBtn.classList.toggle('collapsed', isCollapsed);
+            
+            if (isCollapsed) {
+                // 折叠工作区，对话区恢复显示
+                workspace.style.width = '0';
+                workspace.style.minWidth = '0';
+                workspace.style.flex = '0';
+                
+                chatPanel.style.flex = '1';
+                chatPanel.style.minWidth = '400px';
+                chatPanel.style.width = '';
+            } else {
+                // 展开工作区，5:3 比例
+                workspace.style.flex = '5';
+                workspace.style.width = '';
+                workspace.style.minWidth = '400px';
+                
+                chatPanel.style.flex = '3';
+                chatPanel.style.width = '';
+                chatPanel.style.minWidth = '400px';
+            }
+            
+            const icon = isCollapsed ? 'fa-chevron-right' : 'fa-chevron-left';
+            toggleBtn.innerHTML = `<i class="fas ${icon}"></i><span>${isCollapsed ? '展开' : '折叠'}预览</span>`;
+        });
+
+        // 文件点击预览 - 包括动态加载的子文件
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('.custom-list a');
+            if (!link) return;
+            
+            const href = link.getAttribute('href');
+            if (!href || href === '#') return;
+            
+            e.preventDefault();
+            
+            // 更新选中状态
+            document.querySelectorAll('.custom-list li').forEach(li => li.classList.remove('active'));
+            const li = link.closest('li');
+            if (li) li.classList.add('active');
+            
+            // 更新工作区标签
+            const fileName = li?.dataset.file || li?.dataset.dir || link.querySelector('.file-name')?.textContent;
+            if (fileName) {
+                document.getElementById('currentFileName').textContent = fileName;
+            }
+            
+            // 自动展开工作区 - 使用 5:3 比例
+            if (isCollapsed) {
+                workspace.classList.remove('collapsed');
+                isCollapsed = false;
+                toggleBtn.classList.remove('collapsed');
+                toggleBtn.innerHTML = '<i class="fas fa-chevron-left"></i><span>折叠预览</span>';
+                
+                workspace.style.flex = '5';
+                workspace.style.width = '';
+                workspace.style.minWidth = '400px';
+                
+                chatPanel.style.flex = '3';
+                chatPanel.style.width = '';
+                chatPanel.style.minWidth = '400px';
+            }
+            
+            document.getElementById('file-preview').src = href;
+        });
+
+        // 设置菜单
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsMenu = document.getElementById('settingsMenu');
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsMenu.style.display = settingsMenu.style.display === 'block' ? 'none' : 'block';
+        });
+        document.addEventListener('click', () => { settingsMenu.style.display = 'none'; });
+
+        // 清空历史
+        document.getElementById('clear-history-toggle')?.addEventListener('change', (e) => {
+            if(e.target.checked) {
+                if(confirm("确定清空所有历史记录？")) clearChatHistory();
+                e.target.checked = false;
+            }
+        });
+
+        // 推理过程开关
+        document.getElementById('reasoning-toggle')?.addEventListener('change', (e) => {
+            console.log('显示推理过程:', e.target.checked);
+        });
+
+        // 回车发送
+        const textarea = document.getElementById('message-input');
+        textarea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+    });
+
+    // 模态框
+    function showAboutModal() {
+        document.getElementById('aboutModal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+        document.getElementById('aboutModal').style.display = 'none';
+    }
+    
+    window.onclick = (event) => {
+        if (event.target.classList.contains('modal-overlay')) closeModal();
+    };
+</script>
+</body>
+</html>

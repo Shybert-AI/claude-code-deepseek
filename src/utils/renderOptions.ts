@@ -20,6 +20,7 @@ function getStdinOverride(): ReadStream | undefined {
 
   // No override needed if stdin is already a TTY
   if (process.stdin.isTTY) {
+    console.error('[RenderOptions] stdin is TTY, no override needed')
     cachedStdinOverride = undefined
     return undefined
   }
@@ -39,12 +40,15 @@ function getStdinOverride(): ReadStream | undefined {
   // On Windows, try using CONIN$ as alternative stdin
   if (process.platform === 'win32') {
     try {
+      console.error('[RenderOptions] Trying CONIN$ on Windows')
       const ttyFd = openSync('CONIN$', 'r')
       const ttyStream = new ReadStream(ttyFd)
       ttyStream.isTTY = true
       cachedStdinOverride = ttyStream
+      console.error('[RenderOptions] CONIN$ succeeded')
       return cachedStdinOverride
     } catch (err) {
+      console.error('[RenderOptions] CONIN$ failed:', err)
       // Fall through to /dev/tty check below
     }
   }
