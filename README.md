@@ -88,6 +88,12 @@ CLAUDE_CODE_GIT_BASH_PATH=D:\software\Git\bin\bash.exe
 - `DEEPSEEK_API_KEY`：DeepSeek API 密钥，可在 [DeepSeek 官网](https://platform.deepseek.com) 获取
 - `CLAUDE_CODE_GIT_BASH_PATH`：Git Bash 的 bash.exe 路径，用于文件操作
 
+### 安装工具  
+```commandline
+bun install
+bun build src/main.tsx --outdir=dist --target=bun
+```
+
 ### 2. 运行程序
 
 ```bash
