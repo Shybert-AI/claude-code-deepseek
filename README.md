@@ -76,13 +76,52 @@ powershell -ExecutionPolicy Bypass -c "irm bun.sh/install.ps1 | iex"
 
 复制 `.env.example` 为 `.env`（或直接编辑 `.env`），修改以下必需配置：
 
+## 配置说明
+
+所有配置都在 `.env` 文件中，请根据实际情况修改。
+
+### .env 配置文件
+
 ```env
 # DeepSeek API 密钥（必需）
-DEEPSEEK_API_KEY=your-deepseek-key
+DEEPSEEK_API_KEY=sk-your-key-here
 
 # Git Bash 路径（必需，用于文件操作）
 CLAUDE_CODE_GIT_BASH_PATH=D:\software\Git\bin\bash.exe
+
+# Bun 路径（可选，默认使用系统 bun）
+CLAUDE_CODE_BUN_PATH=bun.cmd
+
+# Node.js 路径（可选）
+CLAUDE_CODE_NODE_PATH=D:\software\nodes24\node.exe
+
+# Python 路径（可选，用于执行 Python 脚本）
+PYTHON_EXE=D:\mywork\pythonProject\claude-code-lingxi\external_tools\anaconda\python.exe
+
+# 工作目录（可选）
+WORKSPACE_DIR=workspace
+
+# DeepSeek API 配置（可选）
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_MODEL=deepseek-chat
+
+# Token 长度配置（可选，最大 8192）
+DEEPSEEK_MAX_TOKENS=8192
 ```
+
+### 配置说明
+
+| 变量 | 说明 | 推荐配置 |
+|------|------|----------|
+| `DEEPSEEK_API_KEY` | DeepSeek API 密钥 | ✅ 必填 |
+| `CLAUDE_CODE_GIT_BASH_PATH` | Git Bash 路径（用于文件操作）| ✅ 必填 |
+| `CLAUDE_CODE_BUN_PATH` | Bun 路径 | ✅ 推荐 |
+| `CLAUDE_CODE_NODE_PATH` | Node.js 路径 | ✅ 推荐 |
+| `PYTHON_EXE` | Python 路径（用于执行 Python 脚本）| ✅ 推荐 |
+| `WORKSPACE_DIR` | 工作目录 | ✅ 推荐 |
+| `DEEPSEEK_BASE_URL` | DeepSeek API 地址 | 可选 |
+| `DEEPSEEK_MODEL` | DeepSeek 模型 | 可选 |
+| `DEEPSEEK_MAX_TOKENS` | 最大 Token 数 | 可选 |
 
 **说明：**
 - `DEEPSEEK_API_KEY`：DeepSeek API 密钥，可在 [DeepSeek 官网](https://platform.deepseek.com) 获取
@@ -363,52 +402,7 @@ workspace/
 
 ---
 
-## 配置说明
 
-所有配置都在 `.env` 文件中，请根据实际情况修改。
-
-### .env 配置文件
-
-```env
-# DeepSeek API 密钥（必需）
-DEEPSEEK_API_KEY=sk-your-key-here
-
-# Git Bash 路径（必需，用于文件操作）
-CLAUDE_CODE_GIT_BASH_PATH=D:\software\Git\bin\bash.exe
-
-# Bun 路径（可选，默认使用系统 bun）
-CLAUDE_CODE_BUN_PATH=bun.cmd
-
-# Node.js 路径（可选）
-CLAUDE_CODE_NODE_PATH=D:\software\nodes24\node.exe
-
-# Python 路径（可选，用于执行 Python 脚本）
-PYTHON_EXE=D:\mywork\pythonProject\claude-code-lingxi\external_tools\anaconda\python.exe
-
-# 工作目录（可选）
-WORKSPACE_DIR=workspace
-
-# DeepSeek API 配置（可选）
-DEEPSEEK_BASE_URL=https://api.deepseek.com
-DEEPSEEK_MODEL=deepseek-chat
-
-# Token 长度配置（可选，最大 8192）
-DEEPSEEK_MAX_TOKENS=8192
-```
-
-### 配置说明
-
-| 变量 | 说明 | 推荐配置 |
-|------|------|----------|
-| `DEEPSEEK_API_KEY` | DeepSeek API 密钥 | ✅ 必填 |
-| `CLAUDE_CODE_GIT_BASH_PATH` | Git Bash 路径（用于文件操作）| ✅ 必填 |
-| `CLAUDE_CODE_BUN_PATH` | Bun 路径 | ✅ 推荐 |
-| `CLAUDE_CODE_NODE_PATH` | Node.js 路径 | ✅ 推荐 |
-| `PYTHON_EXE` | Python 路径（用于执行 Python 脚本）| ✅ 推荐 |
-| `WORKSPACE_DIR` | 工作目录 | ✅ 推荐 |
-| `DEEPSEEK_BASE_URL` | DeepSeek API 地址 | 可选 |
-| `DEEPSEEK_MODEL` | DeepSeek 模型 | 可选 |
-| `DEEPSEEK_MAX_TOKENS` | 最大 Token 数 | 可选 |
 
 ### 工作目录
 
