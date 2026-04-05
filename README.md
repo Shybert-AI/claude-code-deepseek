@@ -108,6 +108,7 @@ DEEPSEEK_MODEL=deepseek-chat
 # Token 长度配置（可选，最大 8192）
 DEEPSEEK_MAX_TOKENS=8192
 ```
+### ==注意：项目路径中不要有空格，当前Bun的运行指令是bun.cmd，如果Bun为bun.exe,配置成bun.exe==  
 
 ### 配置说明
 
